@@ -1,7 +1,8 @@
 # RxvtKeyBindings.jl
 
-This package provides REPL key bindings for the terminal emulator
-[rxvt-unicode](https://pod.tst.eu/http://cvs.schmorp.de/rxvt-unicode/doc/rxvt.7.pod).
+This package provides REPL key bindings for the
+[rxvt-unicode](https://pod.tst.eu/http://cvs.schmorp.de/rxvt-unicode/doc/rxvt.7.pod)
+terminal emulator.
 
 The key bindings in Julia are based on VT220 and xterm keycodes. With this package,
 all default key bindings listed in the [manual](https://docs.julialang.org/en/v1/stdlib/REPL/#Key-bindings)
@@ -46,38 +47,16 @@ end
 ### Usage with additional key bindings
 
 The following example additionally defines new key bindings.
-Note that these bindings use the key codes for xterm, not for rxvt.
-This setup will work with both terminal emulators because key code translation is only
-activated if the user's `TERM` environment variable starts with `"rxvt"`.
+Note that the bindings below use the key codes for xterm, not for rxvt.
+This way the definitions will work with both terminal emulators.
+One could instead use rxvt key codes, but that would work with rxvt only.
 
 ```julia
 using RxvtKeyBindings: setup_interface
 
-using REPL.LineEdit: COMMAND_GROUP, MIState, refresh_line, edit_shift_move,
-    move_line_start, move_line_end, move_input_start, move_input_end
-
-# we need a hack to use `edit_shift_move`, see JuliaLang/julia#60764
-for f in (:move_line_start, :move_line_end, :move_input_start, :move_input_end)
-    @assert get!(COMMAND_GROUP, f, :movement) === :movement "cannot set command group for $f"
-end
-
 const mykeys = Dict{Any,Any}(
-    # Home: move to beginning of line
-    "\e[H" => "^A",
-    # End: move to end of line
-    "\e[F" => "^E",
-    # Shift-Home: move to beginning of line and activate the region
-    "\e[1;2H" => (s::MIState,o...) -> (edit_shift_move(s, move_line_start); refresh_line(s)),
-    # Shift-End: move to end of line and activate the region
-    "\e[1;2F" => (s::MIState,o...) -> (edit_shift_move(s, move_line_end); refresh_line(s)),
-    # Ctrl-Home: move to beginning of input
-    "\e[1;5H" => (s::MIState,o...) -> (move_input_start(s); refresh_line(s)),
-    # Ctrl-End: move to end of input
-    "\e[1;5F" => (s::MIState,o...) -> (move_input_end(s); refresh_line(s)),
-    # Ctrl-Shift-Home: move to beginning of input and activate the region
-    "\e[1;6H" => (s::MIState,o...) -> (edit_shift_move(s, move_input_start); refresh_line(s)),
-    # Ctrl-Shift-End: move to end of input and activate the region
-    "\e[1;6F" => (s::MIState,o...) -> (edit_shift_move(s, move_input_end); refresh_line(s)),
+    "\e[5;5~" => "\e<",  # Ctrl-PageUp: change to the first history entry
+    "\e[6;5~" => "\e>",  # Ctrl-PageDown: change to the last history entry
 )
 
 atreplinit() do repl
