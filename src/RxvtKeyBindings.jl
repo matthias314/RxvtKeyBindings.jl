@@ -117,9 +117,7 @@ If the environment variable `TERM` is unset or does not start with `"rxvt"`, the
 rxvt key codes are defined.
 """
 function setup_interface(repl; extra_repl_keymap = repl.options.extra_keymap, kw...)
-    if match(r"^rxvt\b", get(ENV, "TERM", "")) === nothing
-        REPL.setup_interface(repl; extra_repl_keymap, kw...)
-    else
+    if startswith(get(ENV, "TERM", ""), "rxvt")
         keymap = if extra_repl_keymap isa Vector
             push!(collect(extra_repl_keymap), rxvt_keymap)
         else
@@ -132,6 +130,8 @@ function setup_interface(repl; extra_repl_keymap = repl.options.extra_keymap, kw
             keymap_merge(prefix_keymap_dict, normalize_keys(rxvt_prefix_keymap))
         end
         interface
+    else
+        REPL.setup_interface(repl; extra_repl_keymap, kw...)
     end
 end
 
